@@ -2670,6 +2670,47 @@ function saveGlobal() {
   saveAll();
 }
 
+// ══════════════════════════════════════════════════════════════════
+// VENUE (single-venue mode)
+// ══════════════════════════════════════════════════════════════════
+function saveVenue(field, value) {
+  vd()[field] = (field === 'cost' || field === 'capacity') ? parseFloat(value)||0 : value;
+  saveAll();
+}
+
+function saveVenueField(venueKey, field, value) {
+  if (global.venues[venueKey]) {
+    global.venues[venueKey][field] = (field === 'cost' || field === 'capacity') ? parseFloat(value)||0 : value;
+    saveAll();
+  }
+}
+
+function renderVenueCard() {
+  const v = vd();
+  const set = (id, val) => { const e = document.getElementById(id); if (e && document.activeElement !== e) e.value = val; };
+  const setText = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+
+  set('venueNameField',  v.name || '');
+  set('venueAddrField',  v.address || '');
+  set('venueCostField',  v.cost || '');
+  set('venueCapField',   v.capacity || '');
+  set('venueNotesField', v.notes || '');
+
+  setText('venueDisplayName', v.name || 'Our Venue');
+  setText('venueDisplayAddr', v.address || '');
+  setText('venueDisplayCost', v.cost ? '$' + Number(v.cost).toLocaleString() : '—');
+  setText('venueDisplayCap',  v.capacity ? v.capacity + ' guests' : '—');
+
+  setText('sidebarVenueName', v.name || 'Our Venue');
+  setText('sidebarVenueLabel', v.address || '');
+
+  const badgeText = '🏛️ ' + (v.name || 'Our Venue');
+  document.querySelectorAll('[id$="-venue-badge"]').forEach(el => {
+    el.textContent   = badgeText;
+    el.style.display = v.name ? 'inline-flex' : 'none';
+  });
+}
+
 function startRealtimeSync() {
   dataRef.on('value', snap => {
     if (_suppressSync) return;
